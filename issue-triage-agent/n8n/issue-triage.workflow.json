@@ -1,0 +1,94 @@
+{
+  "name": "GitHub issue triage (AI agent + human approval)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "github-issues",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "6f1c2a10-0b0a-4d4e-9a51-0c1a2b3c4d01",
+      "name": "GitHub Issue Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b2f3c9e4-6d1a-4f0e-9c7b-3a2d1e0f9a11"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8000/triage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Triage-Key", "value": "REPLACE_WITH_TRIAGE_API_KEY" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "6f1c2a10-0b0a-4d4e-9a51-0c1a2b3c4d02",
+      "name": "Agent: triage issue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            {
+              "id": "c0ffee00-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": { "type": "boolean", "operation": "false", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6f1c2a10-0b0a-4d4e-9a51-0c1a2b3c4d03",
+      "name": "Needs review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/botREPLACE_WITH_BOT_TOKEN/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: 'REPLACE_WITH_CHAT_ID', text: $json.telegram_text, disable_web_page_preview: true }) }}",
+        "options": {}
+      },
+      "id": "6f1c2a10-0b0a-4d4e-9a51-0c1a2b3c4d04",
+      "name": "Telegram: send draft for approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, -80]
+    }
+  ],
+  "connections": {
+    "GitHub Issue Webhook": {
+      "main": [[{ "node": "Agent: triage issue", "type": "main", "index": 0 }]]
+    },
+    "Agent: triage issue": {
+      "main": [[{ "node": "Needs review?", "type": "main", "index": 0 }]]
+    },
+    "Needs review?": {
+      "main": [
+        [{ "node": "Telegram: send draft for approval", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

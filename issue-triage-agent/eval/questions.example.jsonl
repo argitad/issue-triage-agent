@@ -1,0 +1,8 @@
+{"title": "My jobs are executed two times", "body": "I have a report job that takes about 2 minutes. Sometimes it runs twice and users get two emails. Using tinyqueue 1.4 on Ubuntu.", "expected_source": "troubleshooting.md", "expected_label": "question"}
+{"title": "ModuleNotFoundError _tinyqueue_speedups", "body": "After pip install tinyqueue[fast] I get ModuleNotFoundError: No module named '_tinyqueue_speedups' when importing.", "expected_source": "install.md", "expected_label": "question"}
+{"title": "Can't connect from docker compose", "body": "Worker crashes with ConnectionRefusedError. Redis is another service in my docker-compose and I set TINYQUEUE_REDIS_URL=redis://localhost:6379/0", "expected_source": "troubleshooting.md", "expected_label": "question"}
+{"title": "How do I use TLS for Redis?", "body": "Our managed Redis requires TLS. How do I configure that?", "expected_source": "configuration.md", "expected_label": "question"}
+{"title": "enqueue_in does nothing", "body": "queue.enqueue_in(60, send_email) never executes. Normal enqueue works fine.", "expected_source": "troubleshooting.md", "expected_label": "question"}
+{"title": "Does it work on Windows?", "body": "I'm on Windows 11, is Redis required? How do I install it?", "expected_source": "install.md", "expected_label": "question"}
+{"title": "Where do failed jobs go?", "body": "After a job fails 3 times it disappears. Is it lost? How can I retry it?", "expected_source": "configuration.md", "expected_label": "question"}
+{"title": "Worker freezes on my Mac", "body": "On macOS Sonoma the worker just hangs after picking a job, no error. Linux is fine.", "expected_source": "troubleshooting.md", "expected_label": "bug"}
